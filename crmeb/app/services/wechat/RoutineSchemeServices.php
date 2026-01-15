@@ -62,6 +62,9 @@ class RoutineSchemeServices extends BaseServices
         $expireNum = $data['expire_type'] == 0 ? strtotime($data['expire_num']) : $data['expire_num'];
         $url = MiniProgramService::getUrlScheme($jumpWxa, $data['expire_type'], $expireNum);
 //        $url = MiniProgramService::getUrlLink($jumpWxa);
+        if ($url && !is_trusted_url($url)) {
+            throw new AdminException('Untrusted URL');
+        }
         $saveData = [];
         $saveData['title'] = $data['title'];
         $saveData['path'] = $data['path'];
