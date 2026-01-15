@@ -751,7 +751,7 @@ class PublicController
     public function getSchemeUrl($id)
     {
         $url = app()->make(RoutineSchemeServices::class)->value($id, 'url');
-        if ($url) {
+        if ($url && is_trusted_url($url)) {
             echo '<script>window.location.href="' . $url . '";</script>';
         } else {
             echo '<h1>未找到跳转路径</h1>';

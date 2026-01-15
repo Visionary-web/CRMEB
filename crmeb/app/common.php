@@ -120,6 +120,29 @@ if (!function_exists('sys_config')) {
     }
 }
 
+if (!function_exists('is_trusted_url')) {
+    /**
+     * Check if the URL is trusted
+     * @param string $url
+     * @return bool
+     */
+    function is_trusted_url(string $url): bool
+    {
+        if (!$url) {
+            return false;
+        }
+
+        $parsedUrl = parse_url($url);
+        if (!isset($parsedUrl['host'])) {
+            return false;
+        }
+
+        $trustedHost = parse_url(sys_config('site_url'), PHP_URL_HOST);
+
+        return $parsedUrl['host'] === $trustedHost;
+    }
+}
+
 if (!function_exists('sys_data')) {
     /**
      * 获取系统单个数据
