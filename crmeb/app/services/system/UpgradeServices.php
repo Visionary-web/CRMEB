@@ -1019,7 +1019,7 @@ class UpgradeServices extends BaseServices
             throw new AdminException('数据库信息获取失败');
         }
 
-        $result = Db::query("select concat(round(sum(data_length/1024/1024))) as size from information_schema.tables where table_schema='{$database}';");
+        $result = Db::query("select concat(round(sum(data_length/1024/1024))) as size from information_schema.tables where table_schema = ?", [$database]);
         if ((int)($result[0]['size'] ?? '') > 500) {
             throw new AdminException('数据库文件过大, 不能升级');
         }
