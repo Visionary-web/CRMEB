@@ -155,7 +155,7 @@ class UpgradeController
 //                $res = $this->handleCartInfo((int)$sleep, (int)$page, (int)$limit);
 //                return app('json')->success($res);
 //            } else {
-//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
+//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\napp_id=" . Env::get('UPGRADE_APP_ID') . "" . "\napp_key=" . Env::get('UPGRADE_APP_KEY') . "");
 //                $this->services->generateSignature();
 //                return app('json')->success(['sleep' => -1]);
 //            }
@@ -165,11 +165,11 @@ class UpgradeController
 //                return app('json')->success($res);
 //            } else {
 //                $this->setEnv();
-//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
+//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=" . Env::get('UPGRADE_APP_ID') . "" . "\napp_key=" . Env::get('UPGRADE_APP_KEY') . "");
 //                $this->services->generateSignature();
 //                return app('json')->success(['sleep' => -1]);
 //            }
-            file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
+            file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=" . Env::get('UPGRADE_APP_ID') . "" . "\napp_key=" . Env::get('UPGRADE_APP_KEY') . "");
             $this->services->generateSignature();
             return app('json')->success(['sleep' => -1]);
         }
