@@ -81,9 +81,15 @@ class UpgradeController
         $version_arr = [];
         $curent_version = @file(app()->getRootPath() . $str);
 
+        if ($curent_version === false) {
+            return [];
+        }
+
         foreach ($curent_version as $val) {
-            list($k, $v) = explode('=', $val);
-            $version_arr[$k] = $v;
+            if (strpos($val, '=') !== false) {
+                list($k, $v) = explode('=', $val, 2);
+                $version_arr[trim($k)] = trim($v);
+            }
         }
         return $version_arr;
     }
@@ -136,40 +142,26 @@ class UpgradeController
         }
         //sql 执行完成，开始执行修改数据
         if (!isset($sql_arr[$sleep])) {
-//            $limit = 100;
-//            if (!$this->setIsUpgrade('money')) {
-//                $res = $this->handleMoney((int)$sleep, (int)$page, (int)$limit);
-//                return app('json')->success($res);
-//            } elseif (!$this->setIsUpgrade('brokerage')) {
-//                $res = $this->handleBrokerage((int)$sleep, (int)$page, (int)$limit);
-//                return app('json')->success($res);
-//            } elseif (!$this->setIsUpgrade('orderRefund')) {
-//                $res = $this->handleOrderRefund((int)$sleep, (int)$page, (int)$limit);
-//                return app('json')->success($res);
-//            } else {
-//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code']);
-//                return app('json')->success(['sleep' => -1]);
-//            }
-//            $limit = 100;
-//            if (!$this->setIsUpgrade('cartInfo')) {
-//                $res = $this->handleCartInfo((int)$sleep, (int)$page, (int)$limit);
-//                return app('json')->success($res);
-//            } else {
-//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
-//                $this->services->generateSignature();
-//                return app('json')->success(['sleep' => -1]);
-//            }
-//            $limit = 100;
-//            if (!$this->setIsUpgrade('coupon')) {
-//                $res = $this->handleCoupon((int)$sleep, (int)$page, (int)$limit);
-//                return app('json')->success($res);
-//            } else {
-//                $this->setEnv();
-//                file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
-//                $this->services->generateSignature();
-//                return app('json')->success(['sleep' => -1]);
-//            }
-            file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
+            $versionData = $this->getversion('.version');
+            $versionData['version'] = $data['new_version'];
+            $versionData['version_code'] = $data['new_code'];
+
+            if (!isset($versionData['app_id']) || $versionData['app_id'] === '') {
+                $versionData['app_id'] = bin2hex(random_bytes(10));
+            }
+            if (!isset($versionData['app_key']) || $versionData['app_key'] === '') {
+                $versionData['app_key'] = bin2hex(random_bytes(16));
+            }
+            if (!isset($versionData['platform'])) {
+                $versionData['platform'] = 'CRMEB';
+            }
+
+            $versionString = [];
+            foreach ($versionData as $key => $value) {
+                $versionString[] = $key . '=' . trim((string)$value);
+            }
+            file_put_contents(app()->getRootPath() . '.version', implode("\n", $versionString));
+
             $this->services->generateSignature();
             return app('json')->success(['sleep' => -1]);
         }
