@@ -319,28 +319,11 @@ class PublicController
             ['image', ''],
             ['code', ''],
         ], true);
-        /** @var SystemStorageServices $systemStorageServices */
-        $systemStorageServices = app()->make(SystemStorageServices::class);
-        $domainArr = $systemStorageServices->getColumn([], 'domain');
-        $domainArr = array_merge($domainArr, [$request->host()]);
-        $domainArr = array_unique(array_diff($domainArr, ['']));
-        if (count($domainArr)) {
-            $domainArr = array_map(function ($item) {
-                return str_replace(['https://', 'http://'], '', $item);
-            }, $domainArr);
-        }
-        $domainArr[] = 'mp.weixin.qq.com';
-        $imageUrlHost = $imageUrl ? (parse_url($imageUrl)['host'] ?? $imageUrl) : $imageUrl;
-        $codeUrlHost = $codeUrl ? (parse_url($codeUrl)['host'] ?? $codeUrl) : $codeUrl;
-        if ($domainArr && (($imageUrl && !in_array($imageUrlHost, $domainArr)) || ($codeUrl && !in_array($codeUrlHost, $domainArr)))) {
+
+        if (($imageUrl && !is_trusted_url($imageUrl, $request)) || ($codeUrl && !is_trusted_url($codeUrl, $request))) {
             return app('json')->success(['code' => false, 'image' => false]);
         }
-        if ($imageUrl !== '' && !preg_match('/.*(\.png|\.jpg|\.jpeg|\.gif)$/', $imageUrl) && strpos(strtolower($imageUrl), "phar://") !== false) {
-            return app('json')->success(['code' => false, 'image' => false]);
-        }
-        if ($codeUrl !== '' && !(preg_match('/.*(\.png|\.jpg|\.jpeg|\.gif)$/', $codeUrl) || strpos($codeUrl, 'https://mp.weixin.qq.com/cgi-bin/showqrcode') !== false) && strpos(strtolower($codeUrl), "phar://") !== false) {
-            return app('json')->success(['code' => false, 'image' => false]);
-        }
+
         try {
             $code = CacheService::remember($codeUrl, function () use ($codeUrl) {
                 $codeTmp = $code = $codeUrl ? image_to_base64($codeUrl) : false;

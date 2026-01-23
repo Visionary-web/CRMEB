@@ -120,6 +120,48 @@ if (!function_exists('sys_config')) {
     }
 }
 
+if (!function_exists('is_trusted_url')) {
+    /**
+     * 检查是否是受信任的域名
+     * @param string $url
+     * @param \app\Request $request
+     * @return bool
+     */
+    function is_trusted_url(string $url, \app\Request $request): bool
+    {
+        // Unconditionally block phar stream wrapper to prevent deserialization vulnerabilities.
+        if (strpos(strtolower($url), 'phar://') !== false) {
+            return false;
+        }
+
+        /** @var \app\services\system\config\SystemStorageServices $systemStorageServices */
+        $systemStorageServices = app()->make(\app\services\system\config\SystemStorageServices::class);
+        $domainArr = $systemStorageServices->getColumn([], 'domain');
+        $domainArr = array_merge($domainArr, [$request->host()]);
+        $domainArr = array_unique(array_diff($domainArr, ['']));
+        if (count($domainArr)) {
+            $domainArr = array_map(function ($item) {
+                return str_replace(['https://', 'http://'], '', $item);
+            }, $domainArr);
+        }
+        $domainArr[] = 'mp.weixin.qq.com';
+        $urlHost = parse_url($url, PHP_URL_HOST);
+        if ($urlHost && !in_array($urlHost, $domainArr)) {
+            return false;
+        }
+
+        // Check for allowed URL patterns (image or WeChat QR code)
+        $isImage = preg_match('/.*(\.png|\.jpg|\.jpeg|\.gif)$/', $url);
+        $isQrCode = strpos($url, 'https://mp.weixin.qq.com/cgi-bin/showqrcode') !== false;
+
+        if (!empty($url) && !$isImage && !$isQrCode) {
+            return false;
+        }
+
+        return true;
+    }
+}
+
 if (!function_exists('sys_data')) {
     /**
      * 获取系统单个数据
