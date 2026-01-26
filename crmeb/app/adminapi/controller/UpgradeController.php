@@ -169,7 +169,7 @@ class UpgradeController
 //                $this->services->generateSignature();
 //                return app('json')->success(['sleep' => -1]);
 //            }
-            file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=ze7x9rxsv09l6pvsyo" . "\napp_key=fuF7U9zaybLa5gageVQzxtxQMFnvU2OI");
+            file_put_contents(app()->getRootPath() . '.version', "version=" . $data['new_version'] . "\nversion_code=" . $data['new_code'] . "\nplatform=CRMEB\napp_id=" . config('crmeb.app_id') . "\napp_key=" . config('crmeb.app_key'));
             $this->services->generateSignature();
             return app('json')->success(['sleep' => -1]);
         }
