@@ -23,5 +23,5 @@ return [
         // 更多的磁盘配置信息
     ],
     //系统开发密码
-    'password' => ''
+    'password' => Env::get('filesystem.password', '')
 ];
