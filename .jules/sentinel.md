@@ -1,0 +1,4 @@
+## 2025-01-24 - Flawed Phar Stream Wrapper Check
+**Vulnerability:** Phar deserialization vulnerabilities were partially mitigated by checks that were conditionally applied based on file extensions. For example, `if (!preg_match('/.*(\.png|\.jpg|\.jpeg|\.gif)$/', $imageUrl) && strpos(strtolower($imageUrl), "phar://") !== false)` would skip the Phar check if the URL ended in a valid image extension.
+**Learning:** Attacker can bypass this check by using a URL like `phar://path/to/evil.phar/image.jpg`. PHP's stream wrappers will still process the Phar archive regardless of the trailing extension.
+**Prevention:** Always make stream wrapper checks unconditional. Do not rely on file extensions for security checks when using functions that support stream wrappers (e.g., `file_exists`, `fopen`, `getimagesize`, `file_get_contents`).
