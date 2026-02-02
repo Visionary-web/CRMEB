@@ -1,0 +1,4 @@
+## 2024-06-25 - Flawed Phar Deserialization Prevention Pattern
+**Vulnerability:** A flawed security check pattern was used in multiple controllers to block the 'phar://' stream wrapper. The check was only applied if the file extension did NOT match a whitelist of image extensions (e.g., .png, .jpg).
+**Learning:** This is a classic bypass for Phar deserialization attacks. Attackers can rename a malicious Phar archive to have an image extension (e.g., 'evil.png'), which would bypass the check while still being processed as a Phar when prefixed with 'phar://'.
+**Prevention:** Security checks for dangerous protocols like 'phar://' must be unconditional and should not depend on other attributes like file extensions. Additionally, use case-insensitive checks or normalization (like 'strtolower' or 'str_ireplace') to prevent bypasses using mixed casing.
