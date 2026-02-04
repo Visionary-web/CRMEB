@@ -386,9 +386,9 @@ class SystemCrudServices extends BaseServices
             if (is_array($item)) {
                 $item = $this->valueReplace($item);
             } else {
-                $item = str_replace($replace, '', $item);
+                $item = str_ireplace($replace, '', $item);
             }
-            $newData[str_replace($replace, '', $key)] = $item;
+            $newData[str_ireplace($replace, '', (string)$key)] = $item;
         }
         return $newData;
     }
