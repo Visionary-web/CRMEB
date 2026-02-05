@@ -75,7 +75,7 @@ class LiveGoods extends AuthController
         $error = false;
         foreach ($goods_info as $goods) {
             $this->validate($goods, \app\adminapi\validate\marketing\LiveGoodsValidate::class, 'save');
-            if (!preg_match('/.*(\.png|\.jpg|\.jpeg|\.gif)$/', $goods['image']) && strpos(strtolower($goods['image']), "phar://") !== false) {
+            if (stripos($goods['image'], 'phar://') !== false) {
                 $error = true;
             }
         }
